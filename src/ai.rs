@@ -25,7 +25,7 @@ impl Decoder for DoubleNewLineCodec {
 }
 
 static RE_REPLACER: once_cell::sync::Lazy<regex::Regex> =
-    once_cell::sync::Lazy::new(|| regex::Regex::new(r"{\s+%([a-zA-Z0-9_]+)%\s+}").unwrap());
+    once_cell::sync::Lazy::new(|| regex::Regex::new(r"\{%\s*([a-zA-Z0-9_]+)\s*%\}").unwrap());
 
 pub struct GenerateCommitMessage {
     pub diffs: String,
@@ -73,10 +73,16 @@ impl GenerateCommitMessage {
     }
     fn maybe_xml_format_output(&self, output: &str) -> anyhow::Result<String> {
         if let Some(formatter) = &self.xml_formatter {
-            let formatted = RE_REPLACER
-                .replace_all(formatter, |caps: &regex::Captures| output.to_string())
-                .to_string();
-            Ok(formatted)
+            let formatted = RE_REPLACER.replace_all(formatter, |caps: &regex::Captures| {
+                let key = &caps[1];
+                let tag_regex = regex::Regex::new(&format!(r"<{0}>(?s)(.*?)</{0}>", key)).unwrap();
+                if let Some(tag_caps) = tag_regex.captures(output) {
+                    tag_caps[1].to_string()
+                } else {
+                    "".to_string()
+                }
+            });
+            Ok(formatted.to_string())
         } else {
             Ok(output.to_string())
         }
