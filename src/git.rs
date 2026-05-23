@@ -44,11 +44,10 @@ fn should_short_diff(filename: &PathBuf) -> bool {
             _ => {}
         }
     }
-    if let Some(ext) = filename.extension() {
-        if ext.to_str().unwrap_or("") == "lock" {
+    if let Some(ext) = filename.extension()
+        && ext.to_str().unwrap_or("") == "lock" {
             return true;
         }
-    }
     false
 }
 
