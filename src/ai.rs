@@ -52,7 +52,7 @@ impl GenerateCommitMessage {
             StreamReader::new(
                 response
                     .bytes_stream()
-                    .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e)),
+                    .map_err(|e| std::io::Error::other(e)),
             ),
             DoubleNewLineCodec,
         );
@@ -133,7 +133,7 @@ impl GenerateCommitMessage {
             .and_then(|c0| c0.get("text"))
             .and_then(|t| t.as_str())
             .unwrap_or("");
-        Ok(self.maybe_xml_format_output(text)?)
+        self.maybe_xml_format_output(text)
     }
     pub async fn completions_nostream(&self) -> anyhow::Result<String> {
         let response = self
@@ -156,7 +156,7 @@ impl GenerateCommitMessage {
             .and_then(|message| message.get("content"))
             .and_then(|content| content.as_str())
             .unwrap_or("");
-        Ok(self.maybe_xml_format_output(text)?)
+        self.maybe_xml_format_output(text)
     }
     pub async fn completions_stream(
         &self,

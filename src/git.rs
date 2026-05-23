@@ -45,11 +45,8 @@ fn should_short_diff(filename: &PathBuf) -> bool {
         }
     }
     if let Some(ext) = filename.extension() {
-        match ext.to_str().unwrap_or("") {
-            "lock" => {
-                return true;
-            }
-            _ => {}
+        if ext.to_str().unwrap_or("") == "lock" {
+            return true;
         }
     }
     false
@@ -95,7 +92,7 @@ impl Change {
                     };
 
                     current_file = Some(Self {
-                        filename: cwd.join(clean_filename.to_string()),
+                        filename: cwd.join(clean_filename),
                         lines: Vec::new(),
                         instruction: ChangeInstruction::Modification,
                     });
@@ -141,7 +138,7 @@ impl Change {
 
     pub async fn untracked_files(cwd: &PathBuf) -> anyhow::Result<Vec<Self>> {
         let mut child = Command::new("git")
-            .args(&["ls-files", "--others", "--exclude-standard"])
+            .args(["ls-files", "--others", "--exclude-standard"])
             .current_dir(cwd)
             .stdout(Stdio::piped())
             .spawn()?;
