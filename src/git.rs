@@ -1,4 +1,7 @@
-use std::{path::PathBuf, process::Stdio};
+use std::{
+    path::{Path, PathBuf},
+    process::Stdio,
+};
 
 use tokio::{
     io::{AsyncBufReadExt, BufReader},
@@ -22,7 +25,7 @@ impl core::fmt::Display for ChangeInstruction {
     }
 }
 
-fn should_be_binary(filename: &PathBuf) -> bool {
+fn should_be_binary(filename: &Path) -> bool {
     if let Some(ext) = filename.extension() {
         match ext.to_str().unwrap_or("") {
             "png" | "jpg" | "jpeg" | "gif" | "bmp" | "pdf" | "exe" | "dll" | "class" | "jar"
@@ -35,7 +38,7 @@ fn should_be_binary(filename: &PathBuf) -> bool {
     false
 }
 
-fn should_short_diff(filename: &PathBuf) -> bool {
+fn should_short_diff(filename: &Path) -> bool {
     if let Some(filename) = filename.file_name() {
         match filename.to_str().unwrap_or("") {
             "package-lock.json" | "pnpm-lock.yaml" | "go.sum" | "pom.xml" | "tokenizer.json" => {
@@ -45,9 +48,10 @@ fn should_short_diff(filename: &PathBuf) -> bool {
         }
     }
     if let Some(ext) = filename.extension()
-        && ext.to_str().unwrap_or("") == "lock" {
-            return true;
-        }
+        && ext.to_str().unwrap_or("") == "lock"
+    {
+        return true;
+    }
     false
 }
 
@@ -82,13 +86,10 @@ impl Change {
                 }
 
                 if let Some(path_part) = line.split_whitespace().last() {
-                    let clean_filename = if path_part.starts_with("b/") {
-                        &path_part[2..]
-                    } else if path_part.starts_with("a/") {
-                        &path_part[2..]
-                    } else {
-                        path_part
-                    };
+                    let clean_filename = path_part
+                        .strip_prefix("b/")
+                        .or(path_part.strip_prefix("a/"))
+                        .unwrap_or(path_part);
 
                     current_file = Some(Self {
                         filename: cwd.join(clean_filename),

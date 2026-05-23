@@ -49,11 +49,7 @@ impl GenerateCommitMessage {
             .send()
             .await?;
         let stream = FramedRead::new(
-            StreamReader::new(
-                response
-                    .bytes_stream()
-                    .map_err(std::io::Error::other),
-            ),
+            StreamReader::new(response.bytes_stream().map_err(std::io::Error::other)),
             DoubleNewLineCodec,
         );
         Ok(stream)
